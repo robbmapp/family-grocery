@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+ios/build/
+*.log
+.env
+.env.*
+.DS_Store
+supabase/.temp/
