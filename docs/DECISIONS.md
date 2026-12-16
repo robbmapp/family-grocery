@@ -26,6 +26,10 @@ Both platforms' terms forbid it. We read captions through their official embed A
 
 Instacart has a documented API that takes plain item names. Amazon Fresh / Whole Foods have no public cart API; the app matches items to products once per household and uses add-to-cart links, with a text fallback.
 
+## 0008 · Recipes persist in a cookbook with a loved shelf and a to-try backlog
+
+Imported recipes are kept, not consumed. New ones start on the to-try shelf; after a recipe is cooked the app asks whether the family loved it and files it accordingly. Loved recipes keep their parsed ingredients so re-planning skips the import step.
+
 ## 0007 · Visual design comes from the Content Mapp "Two Bar" system
 
 Tokens, type and the orange-as-signal rule are reused as-is. Nothing in that repository is changed by this project.

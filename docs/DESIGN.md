@@ -20,6 +20,7 @@ Prototype: https://claude.ai/artifact/Nk8ZixXcciD23y4DxoWV9d (press Play on any 
 6. **In-store mode.** Large tap targets, progress bar, who else is shopping right now.
 7. **Widgets.** Medium (tick items off), small (count), Lock Screen (count + next two items).
 8. **Family and settings.** Household members and roles, invite code, usual store, recipe sources, store connections.
+9. **Cookbook.** Three shelves: *Loved* (recipes the family rated well, with cook count and notes), *To try* (the backlog: ideas anyone has sent, newest first), *All*. A heart on each row moves it between shelves. *Plan one this week* opens the meal plan with it.
 
 ## 3. Architecture
 
@@ -64,7 +65,9 @@ staples(id, household_id, name, qty, unit, category_id, cadence_days, last_added
 staple_skips(staple_id, list_id)
 
 recipes(id, household_id, title, source_url, source_kind: nyt|tiktok|instagram|web|photo,
-        sent_by, status: idea|checked|planned, servings, raw_text, created_at)
+        sent_by, shelf: to_try|loved|archived, servings, prep_minutes, notes,
+        times_cooked, last_cooked_on, created_at)
+recipe_reviews(id, recipe_id, cooked_on, by, verdict: loved|fine|no, note)
 recipe_ingredients(id, recipe_id, name, qty, unit, original_line, category_id,
                    amount_guessed bool, pantry_basic bool, decision: have|need|null)
 meal_plan(id, household_id, date, recipe_id, label)   -- label for "Leftovers night"
@@ -100,6 +103,14 @@ Every imported ingredient list is labelled *AI-assisted* in the UI and must be c
 - Writes: each Have/Need answer updates inventory; finishing a shopping trip marks bought items *have*; a recipe cooked (meal plan date passes) marks its non-pantry ingredients *out* unless they were bought in larger quantity. Keep this last rule simple and visible ("used up Dec 12"); let people correct it.
 - Only *checker* members can submit a pantry check; everyone can see it.
 
+## 6b. Cookbook: loved recipes and the to-try backlog
+
+- Every recipe that enters the app (shared link, photo, or typed) is a `recipes` row on the *to try* shelf. Nothing is lost just because it wasn't planned that week.
+- The evening after a planned recipe's date, the app asks whoever planned it: "Did we love it?" (loved / fine / no, plus an optional note like "double the potatoes"). *Loved* moves it to the loved shelf; *no* archives it; *fine* keeps it on to try. Anyone can also tap the heart by hand.
+- Loved recipes keep their parsed ingredients, so planning one again skips the import step and goes straight to the pantry check.
+- The to-try shelf is sorted newest first; the loved shelf by times cooked. Notes and who sent it are shown on the row so the backlog reads like a family conversation rather than a database.
+- Later, cheap and useful: "haven't had this in a while" suggestions on empty meal-plan slots, drawn from the loved shelf.
+
 ## 7. Shopping hand-offs
 
 | Target | Mechanism | Risk |
@@ -132,7 +143,7 @@ From the Content Mapp "Two Bar" system (`robbmapp/content-mapp-design-system`):
 |---|---|---|
 | 0 | Spikes: NYT JSON-LD on paywalled pages via Share Extension; TikTok + Instagram oEmbed captions; Instacart dev key and `products_link`; Amazon add-to-cart for Fresh/WFM. | Each has a yes/no and a fallback chosen. |
 | 1 | Supabase schema + RLS; Expo app with Sign in with Apple, household invite, list, quick add, aisles, staples, weekly rollover, in-store mode with Realtime. TestFlight to the family. | The family runs one real week on it. |
-| 2 | Share Extension; `import-recipe`; recipe ideas inbox; pantry check + inventory; meal plan. | A TikTok from a daughter becomes needed items on the list with no retyping. |
+| 2 | Share Extension; `import-recipe`; cookbook (to-try backlog, loved shelf, "did we love it?"); pantry check + inventory; meal plan. | A TikTok from a daughter becomes needed items on the list with no retyping, and the recipe stays in the cookbook afterwards. |
 | 3 | Instacart hand-off (dev key, then production review); Amazon matching and hand-off; share as text. | One delivery order placed from the app. |
 | 4 | Widgets (medium, small, Lock Screen) with App Intent check-off. | Ticking an item on the widget updates everyone's list. |
 
