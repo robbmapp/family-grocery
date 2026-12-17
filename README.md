@@ -16,6 +16,19 @@ Pre-build. Next steps, in order:
 3. Hand-off to Instacart, Amazon Fresh and Whole Foods.
 4. Home Screen and Lock Screen widgets.
 
+## Working on the app
+
+```bash
+npm install
+node scripts/sync-tokens.mjs ../content-mapp-design-system   # refresh src/theme/tokens.ts after design-system changes
+npx expo start           # dev server (expo-env.d.ts is generated on first start; tsc needs it)
+npx tsc --noEmit         # type check
+npx expo lint            # lint
+npx eas-cli build --profile preview --platform ios   # cloud build for TestFlight (needs an Expo account and Apple credentials)
+```
+
+Routes live in `src/app/` (Expo Router). Theme tokens in `src/theme/tokens.ts` are generated from the design system; don't edit them by hand. Apple Team ID is in `eas.json`; bundle id `com.robbmapp.float` (placeholder name, can change until the first TestFlight build).
+
 ## Stack (planned)
 
 - App: Expo (React Native) with native Swift for the Share Extension and WidgetKit widgets. Built in the cloud with EAS; distributed to the family through TestFlight.
